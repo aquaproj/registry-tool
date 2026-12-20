@@ -1,33 +1,33 @@
 {
   "checksums": [
     {
-      "id": "github_release/github.com/aquaproj/registry-tool/v0.5.10/argd_darwin_amd64.tar.gz",
-      "checksum": "FA595DE028C9D6E874987F9711CF1320420D7A4233BD2B681363DDC54584018B",
+      "id": "github_release/github.com/aquaproj/registry-tool/v0.5.11/argd_darwin_amd64.tar.gz",
+      "checksum": "53E4425541C8F814DE228F4CA0D072F1B7F088F236A79DC4F9B827D12EB7190D",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/aquaproj/registry-tool/v0.5.10/argd_darwin_arm64.tar.gz",
-      "checksum": "4E6A6D332225B5B312A03FF9165D9310E72ABBB9E2E3208C500C5C208AB22959",
+      "id": "github_release/github.com/aquaproj/registry-tool/v0.5.11/argd_darwin_arm64.tar.gz",
+      "checksum": "0FC9D90F8334F1D98F0844B746341A35F297A64A6C4C42F230EFFE194F7B9654",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/aquaproj/registry-tool/v0.5.10/argd_linux_amd64.tar.gz",
-      "checksum": "4D37EA3C8C4DDBD2FBB67A6232971FC369019F64E645326876AC4F67A72C3DAC",
+      "id": "github_release/github.com/aquaproj/registry-tool/v0.5.11/argd_linux_amd64.tar.gz",
+      "checksum": "BE08FAA80AA5F0C8135D4A6C49B2CDABC7878E03796B586BC5BE6E880DB653C1",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/aquaproj/registry-tool/v0.5.10/argd_linux_arm64.tar.gz",
-      "checksum": "528F8F1BECE3AD33C45059689AF2E107B6AD963B5B48516BF5FE35D761CF2D9A",
+      "id": "github_release/github.com/aquaproj/registry-tool/v0.5.11/argd_linux_arm64.tar.gz",
+      "checksum": "47E9294F4657152E7AAE4145CA6F1EA62526FFADF9ED520235B11E1F9C50F766",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/aquaproj/registry-tool/v0.5.10/argd_windows_amd64.tar.gz",
-      "checksum": "AA5D71061AB962E9804500502A0D885DC66C1EA59A8988AD306B6B146BF4AAA8",
+      "id": "github_release/github.com/aquaproj/registry-tool/v0.5.11/argd_windows_amd64.tar.gz",
+      "checksum": "0347692532D195D1F197926C8A46D7A9DD805C726F3BAD2B67DA6F6DC69BF9B5",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/aquaproj/registry-tool/v0.5.10/argd_windows_arm64.tar.gz",
-      "checksum": "8199E3D71BB2EB1C72B0DA0AFA91598F275A064C269A79D58C52DDE9D9F38255",
+      "id": "github_release/github.com/aquaproj/registry-tool/v0.5.11/argd_windows_arm64.tar.gz",
+      "checksum": "E903356A0E69124DE00AF13FD722B7F17666BC3912CC8C910A5F4751C88503B0",
       "algorithm": "sha256"
     },
     {
