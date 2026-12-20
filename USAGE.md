@@ -17,7 +17,7 @@ USAGE:
    aqua-registry [global options] [command [command options]]
 
 VERSION:
-   0.5.10
+   0.5.11
 
 COMMANDS:
    scaffold, s             Scaffold a package
