@@ -12,7 +12,8 @@ func TestFixRegistryYAML(t *testing.T) {
 	tests := []struct {
 		name   string
 		source string
-		want   string
+		// want is the expected content. Empty means the content doesn't change.
+		want string
 	}{
 		{
 			name: "removes src when name and src are the same after removing .exe",
@@ -72,7 +73,7 @@ func TestFixRegistryYAML(t *testing.T) {
 `,
 		},
 		{
-			name: "src with a dot in a Windows override",
+			name: "keeps .exe of src if aqua judges src without .exe to have an extension",
 			source: `packages:
   - type: github_release
     repo_owner: foo
@@ -99,11 +100,11 @@ func TestFixRegistryYAML(t *testing.T) {
       - goos: windows
         files:
           - name: bar
-            src: bar.{{.OS}}-{{.Arch}}
+            src: bar.{{.OS}}-{{.Arch}}.exe
 `,
 		},
 		{
-			name: "src with the version without the version prefix",
+			name: "keeps .exe of src including the version without the version prefix",
 			source: `packages:
   - type: github_release
     repo_owner: foo
@@ -122,11 +123,11 @@ func TestFixRegistryYAML(t *testing.T) {
     asset: bar_{{.SemVer}}_{{.OS}}_{{.Arch}}.tar.gz
     files:
       - name: bar
-        src: bar_{{.SemVer}}_{{.OS}}_{{.Arch}}
+        src: bar_{{.SemVer}}_{{.OS}}_{{.Arch}}.exe
 `,
 		},
 		{
-			name: "src in version_overrides",
+			name: "fixes src in version_overrides and keeps .exe of src not used on Windows",
 			source: `packages:
   - type: github_release
     repo_owner: foo
@@ -154,12 +155,210 @@ func TestFixRegistryYAML(t *testing.T) {
       - version_constraint: "true"
         files:
           - name: bar
-            src: bar.v0
+            src: bar.v0.exe
         overrides:
           - goos: windows
             files:
               - name: bar
                 src: bar_{{.OS}}
+`,
+		},
+		{
+			name: "keeps .exe of src but removes .exe of name",
+			source: `packages:
+  - type: github_release
+    repo_owner: foo
+    repo_name: bar
+    asset: bar_{{.OS}}_{{.Arch}}.tar.gz
+    files:
+      - name: bar.exe
+        src: bar.{{.OS}}.exe
+`,
+			want: `packages:
+  - type: github_release
+    repo_owner: foo
+    repo_name: bar
+    asset: bar_{{.OS}}_{{.Arch}}.tar.gz
+    files:
+      - name: bar
+        src: bar.{{.OS}}.exe
+`,
+		},
+		{
+			name: "keeps .exe of src using a function",
+			source: `packages:
+  - type: github_release
+    repo_owner: foo
+    repo_name: bar
+    asset: bar_{{.OS}}_{{.Arch}}.tar.gz
+    files:
+      - name: bar
+        src: bar_{{trimV .Version}}_{{.OS}}.exe
+`,
+		},
+		{
+			name: "keeps .exe of src using .Asset",
+			source: `packages:
+  - type: github_release
+    repo_owner: foo
+    repo_name: bar
+    asset: bar_{{.OS}}_{{.Arch}}.tar.gz
+    files:
+      - name: bar
+        src: "{{.AssetWithoutExt}}/bar.exe"
+`,
+		},
+		{
+			name: "keeps .exe of src if literal text includes a dummy version",
+			source: `packages:
+  - type: github_release
+    repo_owner: foo
+    repo_name: bar
+    asset: bar_{{.OS}}_{{.Arch}}.tar.gz
+    files:
+      - name: bar
+        src: bar_1.2.3_{{.OS}}.exe
+`,
+		},
+		{
+			name: "keeps .exe of src if the Windows extension isn't .exe",
+			source: `packages:
+  - type: github_release
+    repo_owner: foo
+    repo_name: bar
+    asset: bar_{{.OS}}_{{.Arch}}.tar.gz
+    windows_ext: .bat
+    files:
+      - name: bar
+        src: bar.exe
+`,
+		},
+		{
+			name: "keeps .exe of src of github_content",
+			source: `packages:
+  - type: github_content
+    repo_owner: foo
+    repo_name: bar
+    path: bar.exe
+    files:
+      - name: bar
+        src: bar.exe
+`,
+		},
+		{
+			name: "keeps .exe of src if an override changes the Windows extension only for some arch",
+			source: `packages:
+  - type: github_release
+    repo_owner: foo
+    repo_name: bar
+    asset: bar_{{.OS}}_{{.Arch}}.tar.gz
+    windows_ext: .bat
+    overrides:
+      - goos: windows
+        goarch: amd64
+        windows_ext: .exe
+    files:
+      - name: bar
+        src: bar.exe
+`,
+		},
+		{
+			name: "keeps .exe of src if a replacement adds a dot",
+			source: `packages:
+  - type: github_release
+    repo_owner: foo
+    repo_name: bar
+    asset: bar_{{.OS}}_{{.Arch}}.tar.gz
+    replacements:
+      windows: windows-6.2
+    files:
+      - name: bar
+        src: bar_{{.OS}}.exe
+`,
+		},
+		{
+			name: "keeps .exe of src if Windows isn't supported",
+			source: `packages:
+  - type: github_release
+    repo_owner: foo
+    repo_name: bar
+    asset: bar_{{.OS}}_{{.Arch}}.tar.gz
+    supported_envs:
+      - linux
+      - darwin
+    files:
+      - name: bar
+        src: bar_{{.OS}}.exe
+`,
+		},
+		{
+			name: "removes .exe of src if Windows isn't supported but the package is built on Windows",
+			source: `packages:
+  - type: github_release
+    repo_owner: foo
+    repo_name: bar
+    asset: bar_{{.OS}}_{{.Arch}}.tar.gz
+    supported_envs:
+      - linux
+      - darwin
+    build:
+      type: go_install
+      path: github.com/foo/bar/cmd/bar
+    files:
+      - name: bar
+        src: bar_{{.OS}}.exe
+`,
+			want: `packages:
+  - type: github_release
+    repo_owner: foo
+    repo_name: bar
+    asset: bar_{{.OS}}_{{.Arch}}.tar.gz
+    supported_envs:
+      - linux
+      - darwin
+    build:
+      type: go_install
+      path: github.com/foo/bar/cmd/bar
+    files:
+      - name: bar
+        src: bar_{{.OS}}
+`,
+		},
+		{
+			name: "uses the version prefix of each version_overrides",
+			source: `packages:
+  - type: github_release
+    repo_owner: foo
+    repo_name: bar
+    asset: bar_{{.OS}}_{{.Arch}}.tar.gz
+    version_prefix: bar-
+    version_constraint: semver(">= 2.0.0")
+    files:
+      - name: bar
+        src: bar_{{.SemVer}}_{{.OS}}.exe
+    version_overrides:
+      - version_constraint: "true"
+        version_prefix: ""
+        files:
+          - name: bar
+            src: bar_{{.SemVer}}_{{.OS}}.exe
+`,
+			want: `packages:
+  - type: github_release
+    repo_owner: foo
+    repo_name: bar
+    asset: bar_{{.OS}}_{{.Arch}}.tar.gz
+    version_prefix: bar-
+    version_constraint: semver(">= 2.0.0")
+    files:
+      - name: bar
+        src: bar_{{.SemVer}}_{{.OS}}.exe
+    version_overrides:
+      - version_constraint: "true"
+        version_prefix: ""
+        files:
+          - name: bar
+            src: bar_{{.SemVer}}_{{.OS}}
 `,
 		},
 	}
@@ -179,8 +378,12 @@ func TestFixRegistryYAML(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if string(got) != test.want {
-				t.Errorf("got:\n%s\nwant:\n%s", got, test.want)
+			want := test.want
+			if want == "" {
+				want = test.source
+			}
+			if string(got) != want {
+				t.Errorf("got:\n%s\nwant:\n%s", got, want)
 			}
 		})
 	}
