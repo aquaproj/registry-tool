@@ -1,0 +1,13 @@
+packages:
+  - type: github_release
+    repo_owner: foo
+    repo_name: bar
+    asset: bar.{{.OS}}-{{.Arch}}.tar.gz
+    files:
+      - name: bar
+        src: bar.{{.OS}}-{{.Arch}}
+    overrides:
+      - goos: windows
+        files:
+          - name: bar
+            src: bar.{{.OS}}-{{.Arch}}.exe
