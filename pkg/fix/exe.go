@@ -2,13 +2,13 @@ package fix
 
 import (
 	"log/slog"
+	"path"
 	"slices"
 	"strings"
 	texttemplate "text/template"
 	"text/template/parse"
 
 	"github.com/aquaproj/aqua/v2/pkg/config/registry"
-	"github.com/aquaproj/aqua/v2/pkg/osfile"
 	"github.com/aquaproj/aqua/v2/pkg/runtime"
 	"github.com/aquaproj/aqua/v2/pkg/template"
 )
@@ -94,10 +94,20 @@ func checkWindowsSrc(logger *slog.Logger, ctx *versionContext, rt *runtime.Runti
 	if err != nil {
 		return srcNotCompleted
 	}
-	if osfile.Ext(s, ctx.version) != "" {
+	if windowsFileExt(s, ctx.version) != "" {
 		return srcNotCompleted
 	}
 	return srcCompleted
+}
+
+// windowsFileExt returns the extension aqua judges file.src to have on Windows.
+// On Windows, aqua converts slashes in file.src to backslashes with filepath.FromSlash before osfile.Ext,
+// so a version including a slash isn't removed from file.src.
+// filepath.Ext on Windows treats both slashes and backslashes as path separators.
+func windowsFileExt(src, version string) string {
+	s := strings.ReplaceAll(src, "/", `\`)
+	s = strings.ReplaceAll(s, strings.TrimPrefix(version, "v"), "")
+	return path.Ext(strings.ReplaceAll(s, `\`, "/"))
 }
 
 // windowsExt returns the extension aqua appends to file.src on Windows.

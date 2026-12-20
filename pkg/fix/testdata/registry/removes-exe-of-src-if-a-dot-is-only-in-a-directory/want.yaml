@@ -1,0 +1,8 @@
+packages:
+  - type: github_release
+    repo_owner: foo
+    repo_name: bar
+    asset: bar_{{.OS}}_{{.Arch}}.tar.gz
+    files:
+      - name: bar
+        src: bar.{{.OS}}/bar
