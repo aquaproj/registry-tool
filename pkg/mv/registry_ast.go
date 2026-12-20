@@ -11,7 +11,7 @@ import (
 	"github.com/goccy/go-yaml/ast"
 	"github.com/goccy/go-yaml/parser"
 	"github.com/spf13/afero"
-	"gopkg.in/yaml.v3"
+	"go.yaml.in/yaml/v4"
 )
 
 func editRegistry(afs afero.Fs, newRegistryYAMLPath, oldPackageName, newPackageName string) error { //nolint:cyclop
