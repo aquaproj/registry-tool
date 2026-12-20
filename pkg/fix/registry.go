@@ -93,7 +93,7 @@ func fixFiles(pkgInfo *registry.PackageInfo) []yamledit.Action {
 			actions,
 			yamledit.MapAction(
 				fmt.Sprintf("$.packages[0].files[%d]", i),
-				fixFile(file)...))
+				fixFile(pkgInfo, file)...))
 	}
 	for i, ov := range pkgInfo.Overrides {
 		for j, file := range ov.Files {
@@ -101,7 +101,7 @@ func fixFiles(pkgInfo *registry.PackageInfo) []yamledit.Action {
 				actions,
 				yamledit.MapAction(
 					fmt.Sprintf("$.packages[0].overrides[%d].files[%d]", i, j),
-					fixFile(file)...))
+					fixFile(pkgInfo, file)...))
 		}
 	}
 	for i, vov := range pkgInfo.VersionOverrides {
@@ -110,7 +110,7 @@ func fixFiles(pkgInfo *registry.PackageInfo) []yamledit.Action {
 				actions,
 				yamledit.MapAction(
 					fmt.Sprintf("$.packages[0].version_overrides[%d].files[%d]", i, j),
-					fixFile(file)...))
+					fixFile(pkgInfo, file)...))
 		}
 		for j, ov := range vov.Overrides {
 			for k, file := range ov.Files {
@@ -118,7 +118,7 @@ func fixFiles(pkgInfo *registry.PackageInfo) []yamledit.Action {
 					actions,
 					yamledit.MapAction(
 						fmt.Sprintf("$.packages[0].version_overrides[%d].overrides[%d].files[%d]", i, j, k),
-						fixFile(file)...))
+						fixFile(pkgInfo, file)...))
 			}
 		}
 	}
@@ -131,14 +131,17 @@ func fixFiles(pkgInfo *registry.PackageInfo) []yamledit.Action {
 // .version_overrides[].overrides[].files
 // .name, .src
 
-func fixFile(file *registry.File) []yamledit.MappingNodeAction {
+func fixFile(pkgInfo *registry.PackageInfo, file *registry.File) []yamledit.MappingNodeAction {
 	var actions []yamledit.MappingNodeAction
 	name, ok := strings.CutSuffix(file.Name, ".exe")
 	if ok {
 		actions = append(actions, yamledit.SetKey("name", name, nil))
 	}
-	src, ok := strings.CutSuffix(file.Src, ".exe")
-	if ok {
+	src := file.Src
+	// Remove .exe from src only if aqua completes it on Windows.
+	// Otherwise removing it breaks the installation on Windows.
+	if canRemoveExe(pkgInfo, file) {
+		src = strings.TrimSuffix(src, ".exe")
 		actions = append(actions, yamledit.SetKey("src", src, nil))
 	}
 	if name == src {

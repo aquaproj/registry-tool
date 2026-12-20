@@ -1,0 +1,8 @@
+packages:
+  - type: github_content
+    repo_owner: foo
+    repo_name: bar
+    path: bar.exe
+    files:
+      - name: bar
+        src: bar.exe

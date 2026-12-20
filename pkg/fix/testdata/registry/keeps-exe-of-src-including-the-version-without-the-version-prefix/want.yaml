@@ -1,0 +1,9 @@
+packages:
+  - type: github_release
+    repo_owner: foo
+    repo_name: bar
+    version_prefix: bar-
+    asset: bar_{{.SemVer}}_{{.OS}}_{{.Arch}}.tar.gz
+    files:
+      - name: bar
+        src: bar_{{.SemVer}}_{{.OS}}_{{.Arch}}.exe
